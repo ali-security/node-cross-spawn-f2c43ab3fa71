@@ -146,6 +146,23 @@ run.methods.forEach((method) => {
             expect(stdout).toBe(args.join('\n'));
         });
 
+        it('should handle arguments with sequences of backslashes', async () => {
+            // A sequence of backslashes swallowing a closing quote would split these into extra arguments
+            const args = [
+                'a\\b',
+                'a\\"b',
+                'a\\\\"b',
+                'x\\\\" --evil',
+                'C:\\dir\\',
+                'C:\\dir\\\\',
+                '\\\\server\\share\\',
+            ];
+
+            const { stdout } = await run(method, 'node', [`${__dirname}/fixtures/echo`].concat(args));
+
+            expect(stdout).toBe(args.join('\n'));
+        });
+
         if (isWin) {
             it('should double escape when executing `node_modules/.bin/<file>.cmd`', async () => {
                 mkdirp.sync(`${__dirname}/fixtures/node_modules/.bin`);
@@ -178,6 +195,8 @@ run.methods.forEach((method) => {
                     '%PATH%',
                     'x^y',
                     'C:\\dir\\',
+                    'C:\\dir\\\\',
+                    'x\\\\" --evil',
                     '',
                     '" & echo injected & "',
                     '\\" & echo injected & \\"',

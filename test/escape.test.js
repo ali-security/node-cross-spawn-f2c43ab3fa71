@@ -39,6 +39,25 @@ describe('escape', () => {
         expect(escape.command('C:\\foo\\%CD%')).toBe('C:\\foo\\%%cd:~,%CD%%cd:~,%');
     });
 
+    it('should double backslashes only before a quote or at the end', () => {
+        expect(escape.argument('a\\b')).toBe('^"a\\b^"');
+        expect(escape.argument('a\\\\"b')).toBe('^"a\\\\\\\\\\^"b^"');
+        expect(escape.argument('C:\\dir\\\\')).toBe('^"C:\\dir\\\\\\\\^"');
+        expect(escape.batchArgument('a\\b')).toBe('"a\\b"');
+        expect(escape.batchArgument('a\\\\"b')).toBe('"a\\\\\\\\""b"');
+        expect(escape.batchArgument('C:\\dir\\\\')).toBe('"C:\\dir\\\\\\\\"');
+    });
+
+    it('should escape long sequences of backslashes in linear time', () => {
+        const arg = `${'\\'.repeat(1e6)}"`;
+        const start = Date.now();
+
+        escape.argument(arg);
+        escape.batchArgument(arg);
+
+        expect(Date.now() - start).toBeLessThan(1000);
+    });
+
     it('should quote batch commands and neutralize %', () => {
         expect(escape.batchCommand('C:\\foo\\%CD%.bat')).toBe('"C:\\foo\\%%cd:~,%CD%%cd:~,%.bat"');
     });
