@@ -5,8 +5,13 @@ node_js:
   - '5.6'
   - '5.7'
   - '6'
-  - 'node'
+  - '20'
   - 'lts/*'
-after_success:
-  - "npm i codecov"
-  - "node_modules/.bin/codecov"
+install:
+  - |
+    case "$TRAVIS_NODE_VERSION" in
+      4*|5*) nvm install 20 && npm ci && nvm use "$TRAVIS_NODE_VERSION" ;;
+      *) npm install ;;
+    esac
+script:
+  - npm test -- --no-color --verbose
